@@ -69,6 +69,8 @@ For a GPU PC running Ollama on your Tailscale network, follow [Remote GPU LLM se
 
 Open Engine exposes Codebase Memory as an MCP server to the connected checkout. Its tools let the agent look up relevant source, structure, and relationships; they do not automatically insert the entire repository into a prompt. Ask the agent to search for the task's evidence, inspect the returned files, and cite repository paths in its plan. OpenCode's [MCP guide](https://opencode.ai/docs/mcp-servers) explains how these tools are presented to the active coding session.
 
+The repository root [AGENTS.md](../AGENTS.md) gives Codex and OpenCode practical instructions for choosing these tools, checking index freshness, and verifying results in source files.
+
 The current setup does not switch models automatically. Choose the model in OpenCode; use Codex for complex or uncertain work and a local model for small, bounded tasks only after verifying its tool-use quality. Automatic routing will be added only after local models are measured on representative tasks.
 
 ## If something is unavailable

@@ -2,6 +2,8 @@
 
 Open Engine is a local-first development intelligence platform. Its first milestone is a persistent, evidence-linked repository explorer. It should reduce the time and context cost of software work while escalating consequential tasks to stronger coding agents when evidence supports doing so.
 
+Connected coding agents can read the repository's [agent instructions](AGENTS.md) for a short guide to the available context tools, when to use them, and how to verify their results.
+
 The long-term system is designed to map each repository's applications, code, dependencies, APIs, data and event flows, tests, business behavior, and bug history. It combines lexical, structural, and local semantic retrieval, keeps claims tied to evidence and freshness, and recommends or routes each task to a capable local or hosted agent under user-controlled cost limits.
 
 ## Start here
