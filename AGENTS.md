@@ -11,7 +11,7 @@ These instructions apply to Codex, OpenCode, and other coding agents working in 
 
 ## Use Open Engine repository tools
 
-The connected Codebase Memory MCP provides repository context when its server is enabled in this checkout. Check the session's MCP/tool list if the tools are not visible. Do not claim to have used a tool that the session does not provide.
+The connected Codebase Memory MCP provides repository context when its server is enabled in this checkout. Open Engine pins each connected MCP server to that checkout's registered project, so the agent does not need to supply or guess the `project` argument. Check the session's MCP/tool list if the tools are not visible. Do not claim to have used a tool that the session does not provide.
 
 Choose the smallest useful tool:
 
@@ -28,7 +28,7 @@ Choose the smallest useful tool:
 
 Use one focused search first, then inspect the returned source files directly before explaining behavior or editing. Search results and graph relationships are leads, not proof of runtime behavior. For exact text, configuration, or current file contents, use normal file-reading and text-search tools.
 
-Do not call `index_repository` for every request. The content index is a snapshot and automatic watching is not enabled for this checkout. Check its status or coverage when results may be stale; refresh it only when the user asks, or when freshness is necessary for the requested task and you explain why. Indexing updates repository context, not source code.
+Do not call `index_repository` for every request. The content index is a snapshot and automatic watching is not enabled for this checkout. Check its status or coverage when results may be stale; refresh it only when the user asks, or when freshness is necessary for the requested task and you explain why. Indexing updates repository context, not source code. Never describe an index as covering the entire repository unless its status and coverage results support that statement; report excluded, skipped, partial, and unparseable files when they matter to the request.
 
 Open Engine's `sqry` symbol index is available through its CLI and dashboard, but is not exposed to agents as an MCP tool. Do not invent an `sqry` MCP call. The dashboard and CLI can also search the index when needed.
 

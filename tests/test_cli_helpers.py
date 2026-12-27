@@ -174,10 +174,37 @@ class RepositoryConnectionTests(unittest.TestCase):
             self.assertEqual(len(created), 2)
             codex = (root / ".codex" / "config.toml").read_text(encoding="utf-8")
             self.assertIn('[mcp_servers.codebase_memory]', codex)
-            self.assertIn('args = ["mcp"]', codex)
+            self.assertIn(f'args = ["mcp", "--project", "{root.name}"]', codex)
             opencode = json.loads((root / ".opencode" / "opencode.json").read_text(encoding="utf-8"))
-            self.assertEqual(opencode["mcp"]["codebase_memory"]["command"], ["engos", "mcp"])
+            self.assertEqual(opencode["mcp"]["codebase_memory"]["command"], ["open-engine", "mcp", "--project", root.name])
+            self.assertFalse(opencode["mcp"]["codebase_memory"]["codemode"])
             self.assertEqual(connect_repository(root), [])
+
+    def test_connect_upgrades_older_managed_server_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            codex_path = root / ".codex" / "config.toml"
+            codex_path.parent.mkdir()
+            codex_path.write_text(
+                '[mcp_servers.codebase_memory]\ncommand = "engos"\nargs = ["mcp"]\nenabled = true\n',
+                encoding="utf-8",
+            )
+            opencode_path = root / ".opencode" / "opencode.json"
+            opencode_path.parent.mkdir()
+            opencode_path.write_text(
+                json.dumps({"mcp": {"codebase_memory": {"type": "local", "command": ["engos", "mcp"]}}}),
+                encoding="utf-8",
+            )
+
+            connect_repository(root, "sample")
+
+            codex = codex_path.read_text(encoding="utf-8")
+            self.assertIn('command = "open-engine"', codex)
+            self.assertIn('args = ["mcp", "--project", "sample"]', codex)
+            opencode = json.loads(opencode_path.read_text(encoding="utf-8"))
+            server = opencode["mcp"]["codebase_memory"]
+            self.assertEqual(server["command"], ["open-engine", "mcp", "--project", "sample"])
+            self.assertFalse(server["codemode"])
 
     def test_connect_merges_existing_codex_and_opencode_settings(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

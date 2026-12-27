@@ -5,9 +5,12 @@
       "type": "local",
       "command": [
         "open-engine",
-        "mcp"
+        "mcp",
+        "--project",
+        "open-engine"
       ],
-      "enabled": true
+      "enabled": true,
+      "codemode": false
     }
   }
 }

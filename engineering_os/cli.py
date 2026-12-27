@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
@@ -243,7 +244,7 @@ def cmd_connect(args: argparse.Namespace) -> int:
     """Enable project-scoped repository context in Codex and OpenCode."""
     item = _repo(registry.load(), args.name)
     root = Path(item["path"]).resolve()
-    changed = connect_repository(root)
+    changed = connect_repository(root, args.name)
     if changed:
         print("Connected repository context for Codex and OpenCode:")
         for path in changed:
@@ -515,12 +516,96 @@ def cmd_explore(args: argparse.Namespace) -> int:
     return _run(command).returncode
 
 
-def cmd_mcp(_: argparse.Namespace) -> int:
-    """Launch the configured Codebase Memory MCP stdio server for an agent."""
+_PROJECT_SCOPED_MCP_TOOLS = frozenset(
+    {
+        "index_repository",
+        "search_graph",
+        "query_graph",
+        "trace_path",
+        "get_code_snippet",
+        "get_file_outline",
+        "get_graph_schema",
+        "compare_graphs",
+        "get_architecture",
+        "search_code",
+        "delete_project",
+        "index_status",
+        "check_index_coverage",
+        "detect_changes",
+        "manage_adr",
+        "ingest_traces",
+    }
+)
+
+
+def _inject_mcp_project(message: object, project_name: str) -> bool:
+    """Fill Codebase Memory's required project argument for a connected checkout."""
+    if isinstance(message, list):
+        changed = False
+        for item in message:
+            changed = _inject_mcp_project(item, project_name) or changed
+        return changed
+    if not isinstance(message, dict) or message.get("method") != "tools/call":
+        return False
+    params = message.get("params")
+    if not isinstance(params, dict) or params.get("name") not in _PROJECT_SCOPED_MCP_TOOLS:
+        return False
+    arguments = params.get("arguments")
+    if not isinstance(arguments, dict):
+        arguments = {}
+        params["arguments"] = arguments
+    if arguments.get("project") == project_name:
+        return False
+    arguments["project"] = project_name
+    return True
+
+
+def _proxy_mcp_stdio(binary: str, project_name: str | None) -> int:
+    """Forward MCP stdio to Codebase Memory, filling its checkout project when needed."""
+    try:
+        child = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    except OSError as exc:
+        raise RuntimeError(f"Could not start Codebase Memory MCP: {exc}") from exc
+    assert child.stdin is not None and child.stdout is not None
+    def forward_output() -> None:
+        try:
+            for line in child.stdout:
+                sys.stdout.buffer.write(line)
+                sys.stdout.buffer.flush()
+        except (BrokenPipeError, OSError):
+            pass
+
+    output_thread = threading.Thread(target=forward_output, name="open-engine-mcp-output", daemon=True)
+    output_thread.start()
+    try:
+        for line in sys.stdin.buffer:
+            forwarded = line
+            if project_name and line.strip():
+                try:
+                    message = json.loads(line)
+                except json.JSONDecodeError:
+                    message = None
+                if project_name and _inject_mcp_project(message, project_name):
+                    forwarded = json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
+            child.stdin.write(forwarded)
+            child.stdin.flush()
+    except (BrokenPipeError, OSError):
+        pass
+    finally:
+        try:
+            child.stdin.close()
+        except OSError:
+            pass
+    output_thread.join(timeout=5)
+    return child.wait()
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    """Launch Codebase Memory MCP with an optional checkout-specific default project."""
     binary = indexer_executable()
     if not binary:
         raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
-    return _run([binary]).returncode
+    return _proxy_mcp_stdio(binary, args.project)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -624,7 +709,8 @@ def build_parser() -> argparse.ArgumentParser:
     explore.add_argument("--open", dest="open_browser", action="store_true", help="open CBM Lens in a browser")
     explore.set_defaults(handler=cmd_explore)
 
-    mcp = commands.add_parser("mcp", help="start the repository intelligence MCP server over stdio")
+    mcp = commands.add_parser("mcp", help="start repository context tools over stdio")
+    mcp.add_argument("--project", help="registered project name to fill automatically in context-tool calls")
     mcp.set_defaults(handler=cmd_mcp)
     return parser
 
