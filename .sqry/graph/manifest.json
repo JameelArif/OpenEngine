@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "snapshot_format_version": 2,
+  "built_at": "2026-12-26T22:24:34.992780700+00:00",
+  "root_path": "E:\\Projects\\Smart",
+  "node_count": 2116,
+  "edge_count": 2326,
+  "raw_edge_count": 2623,
+  "snapshot_sha256": "c7c747bf8c837b7163b09ab82d12479975f0ee1ea5ec9d5bc96aa6d6d5d4df05",
+  "build_provenance": {
+    "sqry_version": "33.0.1",
+    "build_timestamp": "2026-12-26T22:24:34.992780700+00:00",
+    "build_command": "cli:update"
+  },
+  "file_count": {
+    "html": 1,
+    "python": 7
+  },
+  "last_indexed_commit": "c1344e0902bb758ca9e7bbb9c80ac21df553602b",
+  "plugin_selection": {
+    "active_plugin_ids": [
+      "c",
+      "cpp",
+      "csharp",
+      "css",
+      "dart",
+      "elixir",
+      "go",
+      "groovy",
+      "haskell",
+      "html",
+      "java",
+      "javascript",
+      "kotlin",
+      "lua",
+      "perl",
+      "php",
+      "python",
+      "r",
+      "ruby",
+      "rust",
+      "scala",
+      "shell",
+      "sql",
+      "svelte",
+      "swift",
+      "typescript",
+      "vue",
+      "zig",
+      "plsql"
+    ],
+    "high_cost_mode": "fast_path_default"
+  }
+}

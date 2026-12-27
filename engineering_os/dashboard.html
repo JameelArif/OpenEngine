@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering OS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0d12;--panel:#11151d;--panel2:#151a24;--line:#242b38;--muted:#929bad;--text:#edf1f7;--accent:#a8ee72;--blue:#8cb8ff;--red:#ff8585}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% -15%,#1d2b32 0,transparent 36%),var(--bg);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:25px 16px;background:#0d1016}.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:750;letter-spacing:.01em;margin:2px 9px 38px}.brandmark{height:29px;width:29px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#17210f;font-weight:900;font-size:16px}.section-label{padding:0 11px;color:#687284;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin:24px 0 9px}.nav{text-decoration:none;display:flex;align-items:center;gap:11px;padding:10px 11px;color:#9ba5b6;border-radius:8px;margin:3px 0}.nav.active{background:#1a222c;color:var(--text);box-shadow:inset 2px 0 var(--accent)}.nav .ico{width:17px;text-align:center;color:#7f8a9e}.nav.active .ico{color:var(--accent)}.nav .soon{margin-left:auto;border:1px solid #303846;color:#6d7787;font-size:9px;border-radius:4px;padding:1px 5px}.sidebar-bottom{position:fixed;bottom:17px;width:196px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;color:var(--muted);font-size:11px}.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:7px}.main{max-width:1500px;width:100%;padding:27px 42px 60px;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:var(--text);font-weight:550}.top-actions{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:#b6c0ce;font-size:11px;background:#11151c}.pill b{color:var(--accent);font-weight:600}.avatar{width:29px;height:29px;border:1px solid #343d4c;border-radius:50%;display:grid;place-items:center;color:#c4ccda;font-size:11px}.intro{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px}.eyebrow{color:var(--accent);font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}.intro h1{font-size:32px;line-height:1.2;letter-spacing:-.04em;margin:8px 0}.intro p{margin:0;color:var(--muted);font-size:13px}.button{border:1px solid var(--line);background:#171d27;color:#edf1f7;padding:9px 13px;border-radius:7px;font-size:12px}.button:hover{border-color:#485465;background:#202835}.button.primary{background:var(--accent);color:#111a0d;border-color:var(--accent);font-weight:700}.button.primary:hover{background:#bcf68d}.button:disabled{opacity:.45;cursor:not-allowed}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:23px 0}.metric,.card{border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#131720,#10131a);}.metric{padding:15px 17px}.metric-label{color:var(--muted);font-size:11px}.metric-value{font-size:22px;font-weight:650;letter-spacing:-.03em;margin-top:7px}.metric-note{font-size:10px;color:#727e90;margin-top:2px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,.8fr);gap:15px}.card{padding:18px}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.card-title{font-size:13px;font-weight:650}.card-sub{font-size:12px;color:var(--muted);margin-top:3px}.tiny{font-size:11px;color:var(--muted)}.repo-empty{border:1px dashed #303846;border-radius:9px;min-height:124px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;padding:19px}.repo-list{display:flex;flex-direction:column;gap:9px}.repo{border:1px solid #252d3a;background:#10141b;border-radius:8px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.repo-name{font-size:12px;font-weight:650}.repo-path{font-size:11px;color:#7f8999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.repo-status{font-size:12px;color:#9ca7b6;margin-top:7px}.repo-status.ok{color:var(--accent)}.repo-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.small-button{background:#171d27;border:1px solid #2a3341;color:#dce3ee;border-radius:6px;padding:6px 9px;font-size:10px}.small-button:hover{border-color:#647186}.small-button{font-size:12px}.searchbox{display:flex;gap:8px;margin-top:10px}.searchbox input,.form-grid input,.form-grid select{border:1px solid #2a3340;border-radius:7px;background:#0c1016;color:var(--text);padding:9px 10px;outline:none;min-width:0}.searchbox input:focus,.form-grid input:focus,.searchbox select:focus{border-color:#71839b}.searchbox input{flex:1}.searchbox select{width:174px;border:1px solid #2a3340;border-radius:7px;background:#0c1016;color:#b6c0ce;padding:0 8px}.result{margin-top:12px;padding:12px;background:#0b0e14;border:1px solid #242b38;border-radius:7px;color:#cbd4e1;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow:auto;max-height:260px;display:none}.hint{font-size:11px;color:#929bad;margin-top:9px;line-height:1.5}.right-stack{display:flex;flex-direction:column;gap:15px}.integrations{display:flex;flex-direction:column;gap:8px}.integration{display:flex;align-items:center;gap:10px;border:1px solid #252d3a;background:#10141b;border-radius:8px;padding:10px}.integration-icon{width:27px;height:27px;border-radius:7px;background:#1c2530;display:grid;place-items:center;color:#a8c5f4;font-size:11px;font-weight:700}.integration-copy{flex:1}.integration-name{font-size:11px;font-weight:600}.integration-detail{font-size:11px;color:#929bad;margin-top:2px}.state{font-size:10px;color:#7e8999;padding:3px 6px;border:1px solid #2d3643;border-radius:5px}.state.local{color:var(--accent);border-color:#34482e}.callout{border:1px solid #34442c;background:linear-gradient(120deg,#182119,#111712);border-radius:9px;padding:13px;margin-top:12px}.callout-title{font-size:11px;color:#c8eeae;font-weight:650}.callout p{font-size:11px;color:#a5b1a4;margin:5px 0 0}.joblog{font-size:11px;color:#a8b2c2;white-space:pre-wrap;max-height:180px;overflow:auto;margin:0}.toast{position:fixed;right:22px;bottom:20px;background:#202832;border:1px solid #3b4758;padding:10px 13px;border-radius:8px;color:#e4ebf6;font-size:12px;box-shadow:0 12px 40px #0008;display:none;max-width:min(420px,90vw)}dialog{background:#121720;color:var(--text);border:1px solid #303a49;border-radius:12px;width:min(470px,calc(100vw - 30px));padding:22px;box-shadow:0 25px 90px #000a}dialog::backdrop{background:#03050acd;backdrop-filter:blur(3px)}dialog h2{margin:0 0 6px;font-size:18px}.form-grid{display:grid;gap:11px;margin-top:18px}.form-grid label{font-size:12px;color:#aeb8c6;display:grid;gap:6px}.form-grid input{width:100%}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{font-size:10px;color:#929bad;margin-top:12px}.error{color:var(--red)}
+    .cbm-link{display:inline-block;margin:0 0 10px}
+    @media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}.main{padding:24px}.layout{grid-template-columns:1fr}.right-stack{display:grid;grid-template-columns:1fr 1fr}.sidebar-bottom{width:158px}}
+    @media(max-width:680px){.searchbox{flex-wrap:wrap}.searchbox input{flex-basis:100%}.searchbox select{flex:1;min-height:38px}.searchbox select:first-child{flex:1 1 100%}.shell{display:block}.sidebar{display:none}.main{padding:18px 14px 40px}.topbar{margin-bottom:28px}.intro{align-items:flex-start;gap:15px;flex-direction:column}.intro h1{font-size:27px}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:12px}.right-stack{display:flex}.repo{grid-template-columns:1fr}.repo-actions{justify-content:flex-start}.pill.optional{display:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brandmark">E</div><span>Engineering OS</span></div>
+      <div class="section-label">Workspace</div>
+      <a class="nav active" href="#overview"><span class="ico">E</span>Overview</a>
+      <a class="nav" href="#repositories"><span class="ico">R</span>Repositories</a>
+      <a class="nav" href="#search"><span class="ico">S</span>Code search</a>
+      <div class="section-label">Planned</div>
+      <div class="nav"><span class="ico">A</span>Agent sessions<span class="soon">LATER</span></div>
+      <div class="nav"><span class="ico">M</span>Model routing<span class="soon">LATER</span></div>
+      <div class="sidebar-bottom"><span class="online-dot"></span><span id="server-state">Local workspace ready</span><div style="margin:8px 0 0 14px;color:#6f7b8d">Source stays on this machine</div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div class="crumb">Engineering OS <span style="color:#596474">/</span> <strong>Overview</strong></div>
+        <div class="top-actions"><span class="pill"><b>Local first</b> - no model calls</span><span class="pill optional">Build 0.1 preview</span><div class="avatar">J</div></div>
+      </div>
+      <section class="intro" id="overview">
+        <div><div class="eyebrow">Your engineering workspace</div><h1>Understand the code. Ship the change.</h1><p>Add a local Git repository, build its indexes, then search the code on this machine.</p></div>
+        <button class="button primary" id="add-open">+ Add repository</button>
+      </section>
+      <a class="button cbm-link" href="http://127.0.0.1:9749" target="_blank" rel="noopener noreferrer">Open detailed repository explorer</a>
+      <section class="metrics">
+        <div class="metric"><div class="metric-label">Repositories</div><div class="metric-value" id="metric-repos">0</div><div class="metric-note">Local checkouts</div></div>
+        <div class="metric"><div class="metric-label">Local search tools</div><div class="metric-value" id="metric-indexer">Checking</div><div class="metric-note">Codebase Memory and sqry</div></div>
+        <div class="metric"><div class="metric-label">Model choice</div><div class="metric-value">Manual</div><div class="metric-note">Automatic routing is not connected yet</div></div>
+        <div class="metric"><div class="metric-label">Active indexing</div><div class="metric-value" id="metric-active">0</div><div class="metric-note">Background jobs</div></div>
+      </section>
+      <div class="layout">
+        <div class="left-stack">
+          <section class="card" id="repositories">
+            <div class="card-head"><div><div class="card-title">Your repositories</div><div class="card-sub">Add a checkout, then build the indexes you want to search</div></div><span class="tiny" id="repo-caption">Loading...</span></div>
+            <div id="repo-list" class="repo-list"></div>
+            <div id="repo-empty" class="repo-empty" hidden><div><div style="font-size:20px;margin-bottom:7px;color:#6e7a8d">R</div>No repository connected yet.<br>Select Add repository and choose a local Git checkout.</div></div>
+          </section>
+          <section class="card" id="search" style="margin-top:15px">
+            <div class="card-head"><div><div class="card-title">Search your code</div><div class="card-sub">Search runs locally. It does not call a cloud model.</div></div><span class="state local">LOCAL</span></div>
+            <form id="search-form" class="searchbox"><select id="search-repo" aria-label="Repository"></select><input id="search-query" aria-label="Search words or symbols" placeholder="Try a function name or a few keywords" required><select id="search-mode" aria-label="Search type"><option value="keyword">Keyword (start here)</option><option value="semantic">By meaning (experimental)</option><option value="structural">Symbols and links</option></select><button class="button" type="submit">Search</button></form>
+            <div class="hint" id="search-hint">Start with keyword search. Try a function name, error message, or a few words.</div>
+            <pre id="search-result" class="result" role="status" aria-live="polite"></pre>
+          </section>
+          <section class="card" style="margin-top:15px">
+            <div class="card-head"><div><div class="card-title">Indexing activity</div><div class="card-sub">Shows whether a repository index is building or finished</div></div><span class="tiny">Live</span></div>
+            <pre id="job-log" class="joblog">Waiting for an indexing job.</pre>
+          </section>
+        </div>
+        <div class="right-stack">
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Available tools</div><div class="card-sub">These tools prepare local repository search</div></div></div>
+            <div class="integrations">
+              <div class="integration"><div class="integration-icon">C</div><div class="integration-copy"><div class="integration-name">Repository content index</div><div class="integration-detail">Codebase Memory: source, docs, and project structure</div></div><span class="state" id="state-cbm">Checking</span></div>
+              <div class="integration"><div class="integration-icon">S</div><div class="integration-copy"><div class="integration-name">sqry v33.0.1</div><div class="integration-detail">Local symbol and relationship search</div></div><span class="state" id="state-sqry">Checking</span></div>
+              <div class="integration"><div class="integration-icon">O</div><div class="integration-copy"><div class="integration-name">OpenCode workspace</div><div class="integration-detail">Launcher found; sign-in and model choice happen in OpenCode</div></div><span class="state" id="state-opencode">Checking</span></div>
+                <div class="integration"><div class="integration-icon">C</div><div class="integration-copy"><div class="integration-name">Codex CLI</div><div class="integration-detail">Project context loads after Connect and repository trust</div></div><span class="state" id="state-codex">Checking</span></div>
+              <div class="integration"><div class="integration-icon">L</div><div class="integration-copy"><div class="integration-name">Local Ollama models</div><div class="integration-detail">Checks only this computer's Ollama service</div></div><span class="state" id="state-ollama">Checking</span></div>
+            </div>
+            <div class="callout"><div class="callout-title">Connect repository context, then choose a model</div><p>Run <code>engos connect &lt;repo&gt;</code> once for each checkout. Trust that project in Codex. In OpenCode, use <code>/connect</code> for a hosted provider or start Ollama and install a model on the machine running it. This app checks whether launchers and the local Ollama service exist; it does not verify hosted sign-in or download models.</p></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Repository overview</div><div class="card-sub">A quick map from the content index</div></div><button class="small-button" id="architecture-button">View overview</button></div>
+            <div class="hint" id="architecture-hint">Choose a repository and build its content index first.</div>
+            <pre id="architecture-result" class="result"></pre>
+          </section>
+          <section class="card">
+            <div class="card-title">Planned next</div>
+            <div class="integrations" style="margin-top:12px">
+              <div class="integration"><span style="color:var(--accent)">01</span><div class="integration-copy"><div class="integration-name">Repository intelligence</div><div class="integration-detail">Index, search, trace, and inspect evidence</div></div><span class="state local">NOW</span></div>
+              <div class="integration"><span style="color:#8cb8ff">02</span><div class="integration-copy"><div class="integration-name">Project context connection</div><div class="integration-detail">Run Connect for each checkout and trust it in Codex</div></div><span class="state">SETUP</span></div>
+              <div class="integration"><span style="color:#c6a4ff">03</span><div class="integration-copy"><div class="integration-name">Measured model routing</div><div class="integration-detail">Cost per successful task, with safe escalation</div></div><span class="state">LATER</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog id="add-dialog">
+    <h2>Add a repository</h2><div class="card-sub">Choose an existing local Git checkout. This does not clone or edit your source files.</div>
+    <form id="add-form" class="form-grid"><label>Workspace name<input id="repo-name" placeholder="my-project" required maxlength="80"></label><label>Local checkout path<input id="repo-path" placeholder="E:\Projects\my-project" required></label><div class="notice">Your source stays local. Indexing makes a searchable copy on this machine. Connect agents later to add small project config files for Codex and OpenCode.</div><div class="dialog-actions"><button class="button" type="button" id="add-cancel">Cancel</button><button class="button primary" type="submit">Add checkout</button></div></form>
+  </dialog>
+  <div class="toast" id="toast"></div>
+  <script>
+
+    const $ = id => document.getElementById(id);
+    let toastTimer;
+
+    function toast(message, error = false) {
+      const element = $('toast');
+      element.textContent = message;
+      element.classList.toggle('error', error);
+      element.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { element.style.display = 'none'; }, 3400);
+    }
+
+    async function request(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      return data;
+    }
+
+    function make(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function selectedRepo() {
+      return $('search-repo').value;
+    }
+
+    function render(state) {
+      $('metric-repos').textContent = state.repositories.length;
+      const readyTools = [state.indexer_available, state.sqry_available].filter(Boolean).length;
+      $('metric-indexer').textContent = readyTools === 2 ? '2 available' : readyTools === 1 ? '1 available' : 'Unavailable';
+      $('metric-indexer').style.color = readyTools ? 'var(--accent)' : 'var(--red)';
+      $('state-cbm').textContent = state.indexer_available ? 'AVAILABLE' : 'NOT FOUND';
+      $('state-cbm').className = `state ${state.indexer_available ? 'local' : ''}`;
+      $('state-sqry').textContent = state.sqry_available ? 'AVAILABLE' : 'NOT FOUND';
+      $('state-sqry').className = `state ${state.sqry_available ? 'local' : ''}`;
+      $('state-opencode').textContent = state.opencode_available ? 'INSTALLED' : 'NOT FOUND';
+      $('state-opencode').className = `state ${state.opencode_available ? 'local' : ''}`;
+      $('state-codex').textContent = state.codex_available ? 'INSTALLED' : 'NOT FOUND';
+      $('state-codex').className = `state ${state.codex_available ? 'local' : ''}`;
+      $('state-ollama').textContent = !state.ollama_running ? 'NOT RUNNING' : state.ollama_model_count ? `${state.ollama_model_count} MODELS` : 'NO MODELS';
+      $('state-ollama').className = `state ${state.ollama_running && state.ollama_model_count ? 'local' : ''}`;
+      $('metric-active').textContent = state.jobs.filter(job => job.state === 'running').length;
+      $('server-state').textContent = 'Local workspace ready';
+      $('repo-caption').textContent = state.git_available ? 'Git connected' : 'Git not found';
+
+      const list = $('repo-list');
+      list.replaceChildren();
+      $('repo-empty').hidden = state.repositories.length > 0;
+      for (const repo of state.repositories) {
+        const row = make('div', 'repo');
+        const info = make('div');
+        const activeJob = state.jobs.find(job => job.repository === repo.name && job.state === 'running');
+        const job = activeJob || repo.last_job;
+        info.append(make('div', 'repo-name', repo.name), make('div', 'repo-path', repo.path));
+        let statusText = 'Added. Build the content index to search code and docs.';
+        if (!repo.available) statusText = 'Checkout path missing';
+        else if (job) {
+          const label = job.engine === 'sqry' ? 'Symbol index' : 'Content index';
+          statusText = job.state === 'succeeded' ? `${label} ready` : job.state === 'failed' ? `${label} failed; see activity below` : `${label} is running...`;
+        }
+        info.append(make('div', `repo-status ${job?.state === 'succeeded' ? 'ok' : ''}`, statusText));
+
+        const actions = make('div', 'repo-actions');
+        const contentIndex = make('button', 'small-button', activeJob?.engine === 'Codebase Memory' ? 'Indexing...' : 'Index content');
+        contentIndex.disabled = !state.indexer_available || !repo.available || Boolean(activeJob);
+        contentIndex.title = 'Index code, docs, tests, and other repository files with Codebase Memory';
+        contentIndex.addEventListener('click', () => startIndex(repo.name));
+
+        const symbolIndex = make('button', 'small-button', activeJob?.engine === 'sqry' ? 'Indexing...' : 'Index symbols');
+        symbolIndex.disabled = !state.sqry_available || !repo.available || Boolean(activeJob);
+        symbolIndex.title = "Build sqry's local symbol and relationship graph";
+        symbolIndex.addEventListener('click', () => startStructuralIndex(repo.name));
+
+        const workspace = make('button', 'small-button', 'Open in OpenCode');
+        workspace.disabled = !state.opencode_available || !repo.available;
+        workspace.title = 'Open this checkout in the configured coding workspace';
+        workspace.addEventListener('click', () => openCodingWorkspace(repo.name));
+
+        const codexWorkspace = make('button', 'small-button', 'Open in Codex');
+        codexWorkspace.disabled = !state.codex_available || !repo.available;
+        codexWorkspace.title = 'Open this checkout in the Codex CLI';
+        codexWorkspace.addEventListener('click', () => openAgentWorkspace(repo.name, 'codex'));
+
+        const connectAgents = make('button', 'small-button', 'Connect agents');
+        connectAgents.disabled = !repo.available;
+        connectAgents.title = 'Add project-scoped repository search tools for Codex and OpenCode';
+        connectAgents.addEventListener('click', () => connectRepositoryAgents(repo.name));
+
+        const overview = make('button', 'small-button', 'View overview');
+        overview.disabled = !state.indexer_available || !repo.available;
+        overview.addEventListener('click', () => showArchitecture(repo.name));
+        actions.append(contentIndex, symbolIndex, connectAgents, workspace, codexWorkspace, overview);
+        row.append(info, actions);
+        list.append(row);
+      }
+
+      const select = $('search-repo');
+      const previous = select.value;
+      select.replaceChildren();
+      if (!state.repositories.length) {
+        select.append(new Option('No repository', ''));
+      } else {
+        for (const repo of state.repositories) select.append(new Option(repo.name, repo.name));
+        if (state.repositories.some(repo => repo.name === previous)) select.value = previous;
+      }
+
+      const logs = state.jobs.slice().reverse().map(job => {
+        const engine = job.engine ? ` - ${job.engine === 'sqry' ? 'symbols' : 'content'}` : '';
+        return `[${job.state}] ${job.repository}${engine} - ${job.id}\n${job.output || ''}`;
+      }).join('\n\n');
+      $('job-log').textContent = logs || 'No indexing jobs yet.';
+    }
+
+    async function refresh() {
+      try {
+        render(await request('/api/state'));
+      } catch (error) {
+        $('server-state').textContent = 'Server connection lost';
+        toast(error.message, true);
+      }
+    }
+
+    async function startIndex(name) {
+      try {
+        await request(`/api/repositories/${encodeURIComponent(name)}/index`, { method: 'POST', body: '{}' });
+        toast(`Content indexing started for ${name}`);
+        await refresh();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    async function startStructuralIndex(name) {
+      try {
+        await request(`/api/repositories/${encodeURIComponent(name)}/structural-index`, { method: 'POST', body: '{}' });
+        toast(`Symbol indexing started for ${name}`);
+        await refresh();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    async function openCodingWorkspace(name) {
+      return openAgentWorkspace(name, 'opencode');
+    }
+
+    async function openAgentWorkspace(name, agent) {
+      try {
+        const route = agent === 'codex' ? 'codex-workspace' : 'coding-workspace';
+        await request(`/api/repositories/${encodeURIComponent(name)}/${route}`, {
+          method: 'POST',
+          body: '{}'
+        });
+        toast(`Opened ${name} in ${agent === 'codex' ? 'Codex' : 'OpenCode'}`);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    async function connectRepositoryAgents(name) {
+      try {
+        const data = await request(`/api/repositories/${encodeURIComponent(name)}/connect`, {
+          method: 'POST',
+          body: '{}'
+        });
+        toast(data.changed.length ? `Connected agent context for ${name}` : `Agent context is already connected for ${name}`);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function formatSearchResult(data) {
+      if (data.mode === 'structural') return data.result || 'No matching symbols found.';
+      let payload;
+      try {
+        payload = JSON.parse(data.result);
+      } catch {
+        return data.result || 'No results found.';
+      }
+      const table = data.mode === 'semantic' ? payload.semantic : payload;
+      const columns = table?.cols || [];
+      const rows = table?.rows || [];
+      if (!rows.length) return 'No matches found. Try a shorter phrase or an exact symbol name.';
+      const matches = rows.map((row, index) => {
+        const item = Array.isArray(row) ? Object.fromEntries(columns.map((column, i) => [column, row[i]])) : row;
+        const title = item.qn || item.name || item.file || `Match ${index + 1}`;
+        const location = item.file || item.path || '';
+        const lines = item.lines || item.line;
+        return `${index + 1}. ${title}\n   ${location}${lines ? ` : line ${lines}` : ''}`;
+      });
+      const total = data.mode === 'semantic' ? payload.semantic_total : payload.total;
+      const more = data.mode === 'semantic' ? payload.semantic_has_more : payload.has_more;
+      const heading = data.mode === 'semantic' ? 'Semantic candidates' : 'Keyword matches';
+      const footer = more ? `\nShowing ${rows.length} results. More matches are available.` : `\n${rows.length} results.`;
+      return `${heading}\n\n${matches.join('\n\n')}${footer}${total ? ` (at least ${total} total)` : ''}`;
+    }
+
+    async function search(event) {
+      event.preventDefault();
+      const result = $('search-result');
+      result.style.display = 'block';
+      result.textContent = 'Searching this repository locally...';
+      try {
+        const data = await request('/api/search', {
+          method: 'POST',
+          body: JSON.stringify({ name: selectedRepo(), query: $('search-query').value, mode: $('search-mode').value })
+        });
+        result.textContent = formatSearchResult(data);
+      } catch (error) {
+        result.textContent = error.message;
+        toast(error.message, true);
+      }
+    }
+
+    function updateSearchHelp() {
+      const help = {
+        keyword: {
+          placeholder: 'Function name, error text, or a few keywords',
+          text: 'Recommended first search. Finds exact words and symbol names across the indexed repository.'
+        },
+        semantic: {
+          placeholder: 'Describe what the code should do',
+          text: 'Experimental. Search by meaning, then verify every result in source; current fixture results are weaker than keyword search.'
+        },
+        structural: {
+          placeholder: 'kind:method AND name:include_router AND lang:python',
+          text: 'Find symbol definitions and relationships. Build the symbol index first, then try: kind:method AND name:include_router AND lang:python'
+        }
+      }[$('search-mode').value];
+      $('search-query').placeholder = help.placeholder;
+      $('search-hint').textContent = help.text;
+    }
+
+    async function showArchitecture(name = selectedRepo()) {
+      if (!name) {
+        toast('Add a repository first.', true);
+        return;
+      }
+      const result = $('architecture-result');
+      result.style.display = 'block';
+      result.textContent = 'Reading repository overview...';
+      try {
+        const data = await request('/api/architecture', { method: 'POST', body: JSON.stringify({ name }) });
+        result.textContent = data.result || 'No overview data returned.';
+        $('architecture-hint').textContent = `Overview for ${name}`;
+      } catch (error) {
+        result.textContent = error.message;
+        toast(error.message, true);
+      }
+    }
+
+    $('add-open').addEventListener('click', () => $('add-dialog').showModal());
+    $('add-cancel').addEventListener('click', () => $('add-dialog').close());
+    $('search-form').addEventListener('submit', search);
+    $('search-mode').addEventListener('change', updateSearchHelp);
+    $('architecture-button').addEventListener('click', () => showArchitecture());
+    $('add-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      try {
+        const data = await request('/api/repositories', {
+          method: 'POST',
+          body: JSON.stringify({ name: $('repo-name').value.trim(), path: $('repo-path').value.trim() })
+        });
+        $('add-dialog').close();
+        $('add-form').reset();
+        toast(`Added ${data.name}`);
+        await refresh();
+      } catch (error) {
+        toast(error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    updateSearchHelp();
+    refresh();
+    setInterval(refresh, 2500);
+  </script>
+</body>
+</html>

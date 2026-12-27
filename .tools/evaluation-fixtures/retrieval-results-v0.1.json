@@ -1,0 +1,697 @@
+{
+  "dataset": "repository-questions-v0.1.json",
+  "summary": {
+    "bm25": {
+      "questions": 21,
+      "hit_at_5": 0.5238095238095238,
+      "hit_at_10": 0.6666666666666666,
+      "mean_expected_file_recall_at_10": 0.5,
+      "mean_reciprocal_rank": 0.34181115181115185,
+      "by_repository": {
+        "ripgrep": {
+          "questions": 7,
+          "hit_at_5": 0.8571428571428571,
+          "hit_at_10": 0.8571428571428571,
+          "mean_expected_file_recall_at_10": 0.7857142857142857
+        },
+        "fastapi": {
+          "questions": 7,
+          "hit_at_5": 0.2857142857142857,
+          "hit_at_10": 0.7142857142857143,
+          "mean_expected_file_recall_at_10": 0.5
+        },
+        "nextjs": {
+          "questions": 7,
+          "hit_at_5": 0.42857142857142855,
+          "hit_at_10": 0.42857142857142855,
+          "mean_expected_file_recall_at_10": 0.21428571428571427
+        }
+      }
+    },
+    "semantic": {
+      "questions": 21,
+      "hit_at_5": 0.047619047619047616,
+      "hit_at_10": 0.14285714285714285,
+      "mean_expected_file_recall_at_10": 0.09523809523809523,
+      "mean_reciprocal_rank": 0.024263038548752832,
+      "by_repository": {
+        "ripgrep": {
+          "questions": 7,
+          "hit_at_5": 0.14285714285714285,
+          "hit_at_10": 0.42857142857142855,
+          "mean_expected_file_recall_at_10": 0.2857142857142857
+        },
+        "fastapi": {
+          "questions": 7,
+          "hit_at_5": 0.0,
+          "hit_at_10": 0.0,
+          "mean_expected_file_recall_at_10": 0.0
+        },
+        "nextjs": {
+          "questions": 7,
+          "hit_at_5": 0.0,
+          "hit_at_10": 0.0,
+          "mean_expected_file_recall_at_10": 0.0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "rg-01",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 1,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 26
+    },
+    {
+      "id": "rg-01",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 1,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 10
+    },
+    {
+      "id": "rg-02",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 2,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 1,
+      "expected_path_ranks": {
+        "crates/core/flags/parse.rs": 1,
+        "crates/core/flags/hiargs.rs": 2
+      },
+      "returned_unique_files": 19
+    },
+    {
+      "id": "rg-02",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 1,
+      "hit_at_5": false,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 6,
+      "expected_path_ranks": {
+        "crates/core/flags/parse.rs": 11,
+        "crates/core/flags/hiargs.rs": 6
+      },
+      "returned_unique_files": 16
+    },
+    {
+      "id": "rg-03",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 2,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 1,
+      "expected_path_ranks": {
+        "crates/core/search.rs": 2,
+        "crates/searcher/src/searcher/mod.rs": 1
+      },
+      "returned_unique_files": 11
+    },
+    {
+      "id": "rg-03",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 15
+    },
+    {
+      "id": "rg-04",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 1,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 5,
+      "expected_path_ranks": {
+        "crates/ignore/src/walk.rs": 5
+      },
+      "returned_unique_files": 14
+    },
+    {
+      "id": "rg-04",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 1,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": false,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 7,
+      "expected_path_ranks": {
+        "crates/ignore/src/walk.rs": 7
+      },
+      "returned_unique_files": 13
+    },
+    {
+      "id": "rg-05",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 2,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 2,
+      "expected_path_ranks": {
+        "crates/ignore/src/gitignore.rs": 2,
+        "crates/ignore/src/walk.rs": 7
+      },
+      "returned_unique_files": 12
+    },
+    {
+      "id": "rg-05",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 5,
+      "expected_path_ranks": {
+        "crates/ignore/src/gitignore.rs": 5
+      },
+      "returned_unique_files": 6
+    },
+    {
+      "id": "rg-06",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 1,
+      "expected_path_ranks": {
+        "crates/printer/src/json.rs": 1
+      },
+      "returned_unique_files": 13
+    },
+    {
+      "id": "rg-06",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 15
+    },
+    {
+      "id": "rg-07",
+      "repository": "ripgrep",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 2,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 1,
+      "expected_path_ranks": {
+        "tests/json.rs": 1,
+        "tests/regression.rs": 9
+      },
+      "returned_unique_files": 11
+    },
+    {
+      "id": "rg-07",
+      "repository": "ripgrep",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 16
+    },
+    {
+      "id": "fa-01",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 2,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 4,
+      "expected_path_ranks": {
+        "fastapi/applications.py": 4,
+        "fastapi/routing.py": 5
+      },
+      "returned_unique_files": 14
+    },
+    {
+      "id": "fa-01",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 33
+    },
+    {
+      "id": "fa-02",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 1,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": false,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 1.0,
+      "first_expected_rank": 9,
+      "expected_path_ranks": {
+        "fastapi/routing.py": 9
+      },
+      "returned_unique_files": 17
+    },
+    {
+      "id": "fa-02",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 1,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 41
+    },
+    {
+      "id": "fa-03",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": false,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 6,
+      "expected_path_ranks": {
+        "fastapi/routing.py": 6
+      },
+      "returned_unique_files": 17
+    },
+    {
+      "id": "fa-03",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 40
+    },
+    {
+      "id": "fa-04",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 37
+    },
+    {
+      "id": "fa-04",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 28
+    },
+    {
+      "id": "fa-05",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": false,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 10,
+      "expected_path_ranks": {
+        "fastapi/security/api_key.py": 10
+      },
+      "returned_unique_files": 12
+    },
+    {
+      "id": "fa-05",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 15
+    },
+    {
+      "id": "fa-06",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 2,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": 13,
+      "expected_path_ranks": {
+        "fastapi/openapi/utils.py": 18,
+        "fastapi/applications.py": 13
+      },
+      "returned_unique_files": 35
+    },
+    {
+      "id": "fa-06",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 35
+    },
+    {
+      "id": "fa-07",
+      "repository": "fastapi",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 2,
+      "expected_path_ranks": {
+        "tests/test_request_body_parameters_media_type.py": 2
+      },
+      "returned_unique_files": 9
+    },
+    {
+      "id": "fa-07",
+      "repository": "fastapi",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 39
+    },
+    {
+      "id": "nx-01",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 1,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": 30,
+      "expected_path_ranks": {
+        "packages/next/src/server/base-server.ts": 30
+      },
+      "returned_unique_files": 37
+    },
+    {
+      "id": "nx-01",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 1,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 32
+    },
+    {
+      "id": "nx-02",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 35
+    },
+    {
+      "id": "nx-02",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 27
+    },
+    {
+      "id": "nx-03",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 5,
+      "expected_path_ranks": {
+        "packages/next/src/server/next-server.ts": 5
+      },
+      "returned_unique_files": 38
+    },
+    {
+      "id": "nx-03",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 6
+    },
+    {
+      "id": "nx-04",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": 25,
+      "expected_path_ranks": {
+        "packages/next/src/server/config.ts": 25
+      },
+      "returned_unique_files": 39
+    },
+    {
+      "id": "nx-04",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 6
+    },
+    {
+      "id": "nx-05",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 2,
+      "expected_path_ranks": {
+        "packages/next/src/server/route-modules/route-module.ts": 2
+      },
+      "returned_unique_files": 22
+    },
+    {
+      "id": "nx-05",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 6
+    },
+    {
+      "id": "nx-06",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 1,
+      "matched_files_at_10": 1,
+      "hit_at_5": true,
+      "hit_at_10": true,
+      "expected_file_recall_at_10": 0.5,
+      "first_expected_rank": 2,
+      "expected_path_ranks": {
+        "packages/next/src/server/image-optimizer.ts": 2
+      },
+      "returned_unique_files": 12
+    },
+    {
+      "id": "nx-06",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 27
+    },
+    {
+      "id": "nx-07",
+      "repository": "nextjs",
+      "mode": "bm25",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 18
+    },
+    {
+      "id": "nx-07",
+      "repository": "nextjs",
+      "mode": "semantic",
+      "expected_files": 2,
+      "matched_files_at_50": 0,
+      "matched_files_at_10": 0,
+      "hit_at_5": false,
+      "hit_at_10": false,
+      "expected_file_recall_at_10": 0.0,
+      "first_expected_rank": null,
+      "expected_path_ranks": {},
+      "returned_unique_files": 10
+    }
+  ],
+  "duration_seconds": 133.41
+}

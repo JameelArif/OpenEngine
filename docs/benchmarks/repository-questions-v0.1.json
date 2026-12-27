@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "status": "draft_expected_evidence_not_yet_scored",
+  "fixtures": {
+    "ripgrep": "496a9db8afade4e21334133af92fabff15f7cf4e",
+    "fastapi": "a2041abbd9a840b67d3e0567852ac548303bbdde",
+    "nextjs": "323db031ba0e13d87bc9f62eb231b3084ca49462"
+  },
+  "cases": [
+    {
+      "id": "rg-01",
+      "repository": "ripgrep",
+      "category": "symbol_and_entrypoint",
+      "question": "Where does the rg executable enter the application, and what does it return on exit?",
+      "expected_evidence": [
+        { "path": "crates/core/main.rs", "anchor": "fn main" }
+      ]
+    },
+    {
+      "id": "rg-02",
+      "repository": "ripgrep",
+      "category": "configuration_flow",
+      "question": "How are raw command-line arguments parsed into the high-level search arguments?",
+      "expected_evidence": [
+        { "path": "crates/core/flags/parse.rs", "anchor": "parse and parse_low" },
+        { "path": "crates/core/flags/hiargs.rs", "anchor": "HiArgs" }
+      ]
+    },
+    {
+      "id": "rg-03",
+      "repository": "ripgrep",
+      "category": "search_flow",
+      "question": "Trace a search from the core search coordinator into the lower-level file searcher.",
+      "expected_evidence": [
+        { "path": "crates/core/search.rs", "anchor": "Core search" },
+        { "path": "crates/searcher/src/searcher/mod.rs", "anchor": "Searcher::search_path/search_file" }
+      ]
+    },
+    {
+      "id": "rg-04",
+      "repository": "ripgrep",
+      "category": "repository_behavior",
+      "question": "Which component controls directory walking and parallel traversal?",
+      "expected_evidence": [
+        { "path": "crates/ignore/src/walk.rs", "anchor": "WalkBuilder, Walk, WalkParallel" }
+      ]
+    },
+    {
+      "id": "rg-05",
+      "repository": "ripgrep",
+      "category": "config_and_ignores",
+      "question": "Where are ignore patterns parsed and applied during filesystem traversal?",
+      "expected_evidence": [
+        { "path": "crates/ignore/src/gitignore.rs", "anchor": "Gitignore parsing" },
+        { "path": "crates/ignore/src/walk.rs", "anchor": "directory walker" }
+      ]
+    },
+    {
+      "id": "rg-06",
+      "repository": "ripgrep",
+      "category": "output_flow",
+      "question": "How does JSON output represent search matches and their metadata?",
+      "expected_evidence": [
+        { "path": "crates/printer/src/json.rs", "anchor": "JSON printer" },
+        { "path": "crates/printer/src/jsont.rs", "anchor": "JSON output types" }
+      ]
+    },
+    {
+      "id": "rg-07",
+      "repository": "ripgrep",
+      "category": "tests_and_regressions",
+      "question": "Which integration tests cover JSON mode and regression behavior?",
+      "expected_evidence": [
+        { "path": "tests/json.rs", "anchor": "JSON integration tests" },
+        { "path": "tests/regression.rs", "anchor": "regression tests" }
+      ]
+    },
+    {
+      "id": "fa-01",
+      "repository": "fastapi",
+      "category": "symbol_and_registration",
+      "question": "Where is include_router defined on the FastAPI app and on the router?",
+      "expected_evidence": [
+        { "path": "fastapi/applications.py", "anchor": "FastAPI.include_router" },
+        { "path": "fastapi/routing.py", "anchor": "APIRouter.include_router" }
+      ]
+    },
+    {
+      "id": "fa-02",
+      "repository": "fastapi",
+      "category": "request_flow",
+      "question": "How does an API route build its request handler and serialize its response?",
+      "expected_evidence": [
+        { "path": "fastapi/routing.py", "anchor": "get_request_handler and serialize_response" }
+      ]
+    },
+    {
+      "id": "fa-03",
+      "repository": "fastapi",
+      "category": "dependency_flow",
+      "question": "Where are endpoint dependencies resolved, and which route code invokes that resolution?",
+      "expected_evidence": [
+        { "path": "fastapi/dependencies/utils.py", "anchor": "solve_dependencies" },
+        { "path": "fastapi/routing.py", "anchor": "dependency solver call" }
+      ]
+    },
+    {
+      "id": "fa-04",
+      "repository": "fastapi",
+      "category": "error_flow",
+      "question": "How are HTTP exceptions and request validation errors converted into responses?",
+      "expected_evidence": [
+        { "path": "fastapi/exception_handlers.py", "anchor": "http_exception_handler and request_validation_exception_handler" },
+        { "path": "fastapi/applications.py", "anchor": "default exception handler registration" }
+      ]
+    },
+    {
+      "id": "fa-05",
+      "repository": "fastapi",
+      "category": "security_flow",
+      "question": "How does API-key header authentication validate a request and handle a missing key?",
+      "expected_evidence": [
+        { "path": "fastapi/security/api_key.py", "anchor": "APIKeyBase.check_api_key and APIKeyHeader.__call__" },
+        { "path": "fastapi/dependencies/utils.py", "anchor": "dependency resolution" }
+      ]
+    },
+    {
+      "id": "fa-06",
+      "repository": "fastapi",
+      "category": "api_documentation_flow",
+      "question": "Where does FastAPI construct OpenAPI operations and the final OpenAPI document?",
+      "expected_evidence": [
+        { "path": "fastapi/openapi/utils.py", "anchor": "get_openapi_path and get_openapi" },
+        { "path": "fastapi/applications.py", "anchor": "OpenAPI route setup" }
+      ]
+    },
+    {
+      "id": "fa-07",
+      "repository": "fastapi",
+      "category": "tests_and_behavior",
+      "question": "Which tests cover include_router behavior and request body parameter handling?",
+      "expected_evidence": [
+        { "path": "tests/test_include_router_defaults_overrides.py", "anchor": "router include behavior" },
+        { "path": "tests/test_request_body_parameters_media_type.py", "anchor": "request body media types" }
+      ]
+    },
+    {
+      "id": "nx-01",
+      "repository": "nextjs",
+      "category": "symbol_and_request_entrypoint",
+      "question": "Where does BaseServer handle an incoming request and invoke the implementation path?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/base-server.ts", "anchor": "BaseServer.handleRequest and handleRequestImpl" }
+      ]
+    },
+    {
+      "id": "nx-02",
+      "repository": "nextjs",
+      "category": "routing_flow",
+      "question": "How does the server resolve a request against routing rules and dispatch the selected route?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/lib/router-utils/resolve-routes.ts", "anchor": "resolveRoutes" },
+        { "path": "packages/next/src/server/lib/router-server.ts", "anchor": "request dispatch" }
+      ]
+    },
+    {
+      "id": "nx-03",
+      "repository": "nextjs",
+      "category": "middleware_flow",
+      "question": "Where is middleware executed during a request, and what happens when it rewrites or redirects?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/next-server.ts", "anchor": "runMiddleware" },
+        { "path": "packages/next/src/server/lib/router-utils/resolve-routes.ts", "anchor": "middleware result routing" }
+      ]
+    },
+    {
+      "id": "nx-04",
+      "repository": "nextjs",
+      "category": "configuration_flow",
+      "question": "Where is the Next.js server configuration loaded and normalized?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/config.ts", "anchor": "loadConfig and loadConfigImpl" },
+        { "path": "packages/next/src/server/config-shared.ts", "anchor": "shared config types/defaults" }
+      ]
+    },
+    {
+      "id": "nx-05",
+      "repository": "nextjs",
+      "category": "route_module_flow",
+      "question": "What is the role of a route module when BaseServer dispatches a request?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/route-modules/route-module.ts", "anchor": "RouteModule" },
+        { "path": "packages/next/src/server/base-server.ts", "anchor": "route module dispatch" }
+      ]
+    },
+    {
+      "id": "nx-06",
+      "repository": "nextjs",
+      "category": "image_request_flow",
+      "question": "How does the image optimizer validate and serve an image request?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/image-optimizer.ts", "anchor": "image request handler and validation" },
+        { "path": "packages/next/src/server/next-server.ts", "anchor": "image optimizer dispatch" }
+      ]
+    },
+    {
+      "id": "nx-07",
+      "repository": "nextjs",
+      "category": "tests_and_coverage",
+      "question": "Which tests exercise server request tracing around BaseServer.handleRequest?",
+      "expected_evidence": [
+        { "path": "packages/next/src/server/lib/trace/tracer.test.ts", "anchor": "handleRequest span test" },
+        { "path": "packages/next/src/server/lib/trace/request-insights.test.ts", "anchor": "request tracing assertions" }
+      ]
+    }
+  ]
+}
