@@ -1,7 +1,7 @@
 ﻿# Product Requirements Document
 
 **Status:** Working baseline, 2026-12-26  
-**Product name:** Engineering OS (temporary)
+**Product name:** Open Engine
 
 ## 1. Product goal
 

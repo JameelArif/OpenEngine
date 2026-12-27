@@ -3,13 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "engineering-os"
+name = "open-engine"
 version = "0.1.0"
 description = "A local-first workspace for repository intelligence and coding agents."
 requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
+open-engine = "engineering_os.cli:main"
 engos = "engineering_os.cli:main"
 
 [tool.setuptools.packages.find]

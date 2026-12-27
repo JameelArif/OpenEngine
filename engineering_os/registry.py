@@ -10,27 +10,35 @@ from pathlib import Path
 from typing import Any
 
 
-def config_path() -> Path:
-    """Return the per-user config path without adding a runtime dependency."""
+def _config_root() -> Path:
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        root = Path(os.environ["LOCALAPPDATA"])
-    elif os.environ.get("XDG_CONFIG_HOME"):
-        root = Path(os.environ["XDG_CONFIG_HOME"])
-    else:
-        root = Path.home() / ".config"
-    return root / "EngineeringOS" / "config.json"
+        return Path(os.environ["LOCALAPPDATA"])
+    if os.environ.get("XDG_CONFIG_HOME"):
+        return Path(os.environ["XDG_CONFIG_HOME"])
+    return Path.home() / ".config"
+
+
+def config_path() -> Path:
+    """Return the Open Engine per-user config path."""
+    return _config_root() / "OpenEngine" / "config.json"
+
+
+def _legacy_config_path() -> Path:
+    return _config_root() / "EngineeringOS" / "config.json"
 
 
 def load() -> dict[str, Any]:
     path = config_path()
+    if not path.exists() and _legacy_config_path().exists():
+        path = _legacy_config_path()
     if not path.exists():
         return {"version": 1, "repositories": {}}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Cannot read Engineering OS config at {path}: {exc}") from exc
+        raise RuntimeError(f"Cannot read Open Engine config at {path}: {exc}") from exc
     if not isinstance(data, dict) or data.get("version") != 1:
-        raise RuntimeError(f"Unsupported or invalid Engineering OS config at {path}")
+        raise RuntimeError(f"Unsupported or invalid Open Engine config at {path}")
     if not isinstance(data.get("repositories"), dict):
         raise RuntimeError(f"Invalid repository registry in {path}")
     return data

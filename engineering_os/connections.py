@@ -33,14 +33,14 @@ def connect_repository(root: Path) -> list[Path]:
     untouched because the standard library cannot safely merge comments.
     """
     root = root.resolve()
-    command = json.dumps("engos")
+    command = json.dumps("open-engine")
     codex_config = root / ".codex" / "config.toml"
     opencode_config = root / ".opencode" / "opencode.json"
     opencode_jsonc = root / "opencode.jsonc"
     root_json = root / "opencode.json"
     if opencode_jsonc.exists() or root_json.exists():
         raise RuntimeError(
-            "An OpenCode project config already exists. Merge the Engineering OS MCP entry into it, then run `engos connect` again."
+            "An OpenCode project config already exists. Merge the Open Engine MCP entry into it, then run `open-engine connect` again."
         )
     if codex_config.exists():
         existing_codex = codex_config.read_text(encoding="utf-8")
@@ -88,7 +88,7 @@ def connect_repository(root: Path) -> list[Path]:
         else:
             mcp[SERVER_NAME] = {
                 "type": "local",
-                "command": ["engos", "mcp"],
+                "command": ["open-engine", "mcp"],
                 "enabled": True,
             }
             _atomic_write(opencode_config, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
@@ -99,7 +99,7 @@ def connect_repository(root: Path) -> list[Path]:
             "mcp": {
                 SERVER_NAME: {
                     "type": "local",
-                    "command": ["engos", "mcp"],
+                    "command": ["open-engine", "mcp"],
                     "enabled": True,
                 }
             },

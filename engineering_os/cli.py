@@ -1,4 +1,4 @@
-"""Small, dependency-free Engineering OS command line."""
+"""Small, dependency-free Open Engine command line."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from . import __version__
@@ -82,16 +83,24 @@ def codex_executable() -> str | None:
     return shutil.which("codex")
 
 
-def ollama_status() -> tuple[bool, list[str]]:
-    """Inspect the local Ollama model list without sending source or prompts."""
+def ollama_status() -> tuple[bool, list[str], str]:
+    """Inspect a configured remote or local Ollama model list, without source data."""
+    base_url = os.environ.get("OPENENGINE_OLLAMA_BASE_URL") or os.environ.get("ENGOS_OLLAMA_BASE_URL")
+    url = f"{base_url.rstrip('/')}/models" if base_url else "http://127.0.0.1:11434/api/tags"
     try:
-        with urlopen("http://127.0.0.1:11434/api/tags", timeout=0.2) as response:
+        with urlopen(url, timeout=1.5) as response:
             payload = json.loads(response.read())
-        models = payload.get("models", []) if isinstance(payload, dict) else []
-        names = [str(model.get("name", "")) for model in models if isinstance(model, dict)]
-        return True, [name for name in names if name]
+        if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+            models = payload["data"]
+            names = [str(model.get("id", "")) for model in models if isinstance(model, dict)]
+        else:
+            models = payload.get("models", []) if isinstance(payload, dict) else []
+            names = [str(model.get("name", "")) for model in models if isinstance(model, dict)]
+        return True, [name for name in names if name], "reachable"
+    except HTTPError as exc:
+        return False, [], f"HTTP {exc.code}"
     except (OSError, TimeoutError, json.JSONDecodeError):
-        return False, []
+        return False, [], "connection failed"
 
 
 def _login_status(command: str, *args: str) -> tuple[bool, str]:
@@ -120,7 +129,7 @@ def _login_status(command: str, *args: str) -> tuple[bool, str]:
 def _repo(data: dict, name: str) -> dict:
     item = data["repositories"].get(name)
     if item is None:
-        raise RuntimeError(f"Repository '{name}' is not registered. Run: engos repo add {name} <path>")
+        raise RuntimeError(f"Repository '{name}' is not registered. Run: open-engine repo add {name} <path>")
     path = Path(item["path"])
     if not path.is_dir():
         raise RuntimeError(f"Repository path no longer exists: {path}")
@@ -128,7 +137,7 @@ def _repo(data: dict, name: str) -> dict:
 
 
 def cmd_doctor(_: argparse.Namespace) -> int:
-    print(f"Engineering OS {__version__}")
+    print(f"Open Engine {__version__}")
     print(f"Config: {registry.config_path()}")
     missing = []
     for command in ("git", "codebase-memory-mcp"):
@@ -145,15 +154,26 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     print(f"{'READY' if codex_logged_in else 'OPTIONAL'}  Codex CLI  ({codex_state})")
     if codex_binary and not codex_logged_in:
         print("      Sign in with: codex login")
-    ollama_running, ollama_models = ollama_status()
-    ollama_state = f"running, {len(ollama_models)} model(s)" if ollama_running else "not running on this computer"
+    ollama_running, ollama_models, ollama_detail = ollama_status()
+    remote_ollama = bool(os.environ.get("OPENENGINE_OLLAMA_BASE_URL") or os.environ.get("ENGOS_OLLAMA_BASE_URL"))
+    ollama_state = (
+        f"{'reachable' if remote_ollama else 'running'}, {len(ollama_models)} model(s)"
+        if ollama_running else ("remote endpoint unavailable" if remote_ollama else "not running on this computer")
+    )
     print(f"{'OK' if ollama_running and ollama_models else 'OPTIONAL'}  Ollama  ({ollama_state})")
     if not ollama_running:
-        print("      Start Ollama on the machine where you want local inference, then install a model there.")
+        if remote_ollama:
+            print(f"      Endpoint check: {ollama_detail}. Check Tailscale access and the GPU host's Serve configuration.")
+        else:
+            print("      Start Ollama locally or set OPENENGINE_OLLAMA_BASE_URL for a remote endpoint.")
     if opencode_binary:
         opencode_logged_in, opencode_state = _login_status(opencode_binary, "auth", "list")
-        print(f"{'READY' if opencode_logged_in else 'OPTIONAL'}  OpenCode provider  ({opencode_state})")
-        if not opencode_logged_in:
+        if opencode_logged_in:
+            print(f"READY  OpenCode hosted provider sign-in  ({opencode_state})")
+        elif ollama_running and ollama_models:
+            print("OK  OpenCode hosted provider sign-in  (not needed; remote Ollama is available)")
+        else:
+            print(f"OPTIONAL  OpenCode hosted provider sign-in  ({opencode_state})")
             print("      Open OpenCode and run /connect to sign in with a provider.")
     if "git" in missing:
         print("Install Git, then run this command again.", file=sys.stderr)
@@ -200,7 +220,7 @@ def cmd_repo_list(_: argparse.Namespace) -> int:
     data = registry.load()
     repos = data["repositories"]
     if not repos:
-        print("No repositories registered. Add one with: engos repo add <name> <path>")
+        print("No repositories registered. Add one with: open-engine repo add <name> <path>")
         return 0
     for name, item in sorted(repos.items(), key=lambda pair: pair[0].casefold()):
         path = Path(item["path"])
@@ -215,7 +235,7 @@ def cmd_repo_remove(args: argparse.Namespace) -> int:
         raise RuntimeError(f"Repository '{args.name}' is not registered.")
     del data["repositories"][args.name]
     registry.save(data)
-    print(f"Removed '{args.name}' from the Engineering OS registry. Source files and index data were left untouched.")
+    print(f"Removed '{args.name}' from the Open Engine registry. Source files and index data were left untouched.")
     return 0
 
 
@@ -229,7 +249,7 @@ def cmd_connect(args: argparse.Namespace) -> int:
         for path in changed:
             print(f"  {path}")
     else:
-        print(f"Codex and OpenCode already have Engineering OS context configured for {args.name}.")
+        print(f"Codex and OpenCode already have Open Engine context configured for {args.name}.")
     print("Trust this checkout in Codex, then restart the coding session to load its MCP tools.")
     print("In OpenCode, reopen the checkout. Sign in or select a model separately in that agent.")
     return 0
@@ -256,7 +276,7 @@ def cmd_codex(args: argparse.Namespace) -> int:
     item = _repo(registry.load(), args.name)
     binary = codex_executable()
     if not binary:
-        raise RuntimeError("Codex CLI is not installed. Install it and sign in, then run engos doctor.")
+        raise RuntimeError("Codex CLI is not installed. Install it and sign in, then run open-engine doctor.")
     root = Path(item["path"]).resolve()
     command = [binary]
     if os.name == "nt" and Path(binary).suffix.casefold() in (".cmd", ".bat"):
@@ -271,10 +291,21 @@ def cmd_index(args: argparse.Namespace) -> int:
     item = _repo(registry.load(), args.name)
     binary = indexer_executable()
     if not binary:
-        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: engos doctor")
+        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
     started_at = datetime.now(timezone.utc).isoformat()
     registry.update_index(args.name, "running", output="Index command is running.", started_at=started_at)
-    command = [binary, "cli", "--progress", "index_repository", "--repo-path", item["path"], "--name", args.name]
+    command = [
+        binary,
+        "cli",
+        "--progress",
+        "index_repository",
+        "--repo-path",
+        item["path"],
+        "--name",
+        args.name,
+        "--mode",
+        args.mode,
+    ]
     result = _run(command)
     registry.update_index(
         args.name,
@@ -335,7 +366,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     item = _repo(registry.load(), args.name)
     binary = indexer_executable()
     if not binary:
-        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: engos doctor")
+        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
     result = _run(
         [binary, "cli", "--quiet", "index_status", "--project", args.name, "--format", "json"],
         capture=True,
@@ -362,7 +393,7 @@ def _indexer_command(
 ) -> int:
     binary = indexer_executable()
     if not binary:
-        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: engos doctor")
+        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
     result = _run([binary, "cli", "--quiet", tool, *tool_args, "--format", "json"], capture=True)
     if result.stdout:
         try:
@@ -477,7 +508,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
 def cmd_explore(args: argparse.Namespace) -> int:
     binary = indexer_executable()
     if not binary:
-        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: engos doctor")
+        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
     command = [binary, "daemon", "start", f"--port={args.port}"]
     if args.open_browser:
         command.append("--open")
@@ -488,13 +519,13 @@ def cmd_mcp(_: argparse.Namespace) -> int:
     """Launch the configured Codebase Memory MCP stdio server for an agent."""
     binary = indexer_executable()
     if not binary:
-        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: engos doctor")
+        raise RuntimeError("Codebase Memory MCP is not installed or is not on PATH. Run: open-engine doctor")
     return _run([binary]).returncode
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="engos", description="Local-first Engineering OS workspace")
-    parser.add_argument("--version", action="version", version=f"Engineering OS {__version__}")
+    parser = argparse.ArgumentParser(prog="open-engine", description="Local-first Open Engine workspace")
+    parser.add_argument("--version", action="version", version=f"Open Engine {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     doctor = commands.add_parser("doctor", help="check local prerequisites")
@@ -526,6 +557,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     index = commands.add_parser("index", help="build or refresh a repository intelligence graph")
     index.add_argument("name")
+    index.add_argument(
+        "--mode",
+        choices=("moderate", "full", "fast"),
+        default="moderate",
+        help="index filtered repository content and semantic vectors (default: moderate)",
+    )
     index.set_defaults(handler=cmd_index)
 
     structural = commands.add_parser(
@@ -576,7 +613,7 @@ def build_parser() -> argparse.ArgumentParser:
     trace.add_argument("--depth", type=int, choices=range(1, 16), default=3)
     trace.set_defaults(handler=cmd_trace)
 
-    serve_parser = commands.add_parser("serve", help="run the local Engineering OS dashboard")
+    serve_parser = commands.add_parser("serve", help="run the local Open Engine dashboard")
     serve_parser.add_argument("--host", default="127.0.0.1", help="bind address (localhost only by default)")
     serve_parser.add_argument("--port", type=int, default=8765)
     serve_parser.add_argument("--open", dest="open_browser", action="store_true", help="open the dashboard in a browser")
@@ -598,7 +635,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return int(args.handler(args))
     except RuntimeError as exc:
-        print(f"engos: {exc}", file=sys.stderr)
+        print(f"open-engine: {exc}", file=sys.stderr)
         return 1
 
 

@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from . import __version__, registry, sqry as sqry_tool
@@ -25,20 +26,27 @@ _jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
 
 
-def _ollama_status() -> tuple[bool, int]:
-    """Check only the local Ollama endpoint; never sends repository content."""
+def _ollama_status() -> tuple[bool, int, str]:
+    """Check configured Ollama availability; this sends no repository content."""
+    base_url = os.environ.get("OPENENGINE_OLLAMA_BASE_URL") or os.environ.get("ENGOS_OLLAMA_BASE_URL")
+    url = f"{base_url.rstrip('/')}/models" if base_url else "http://127.0.0.1:11434/api/tags"
     try:
-        with urlopen("http://127.0.0.1:11434/api/tags", timeout=0.2) as response:
+        with urlopen(url, timeout=1.0) as response:
             payload = json.loads(response.read())
-        models = payload.get("models", []) if isinstance(payload, dict) else []
-        return True, len(models) if isinstance(models, list) else 0
+        if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+            models = payload["data"]
+        else:
+            models = payload.get("models", []) if isinstance(payload, dict) else []
+        return True, len(models) if isinstance(models, list) else 0, "reachable"
+    except HTTPError as exc:
+        return False, 0, f"HTTP {exc.code}"
     except (OSError, TimeoutError, json.JSONDecodeError):
-        return False, 0
+        return False, 0, "connection failed"
 
 
 def _state() -> dict[str, Any]:
     data = registry.load()
-    ollama_running, ollama_models = _ollama_status()
+    ollama_running, ollama_models, ollama_detail = _ollama_status()
     repositories = []
     for name, item in sorted(data["repositories"].items(), key=lambda pair: pair[0].casefold()):
         path = Path(item["path"])
@@ -60,6 +68,7 @@ def _state() -> dict[str, Any]:
         "codex_available": codex_executable() is not None,
         "ollama_running": ollama_running,
         "ollama_model_count": ollama_models,
+        "ollama_detail": ollama_detail,
         "git_available": shutil.which("git") is not None,
         "repositories": repositories,
         "jobs": jobs[-8:],
@@ -85,7 +94,18 @@ def _start_index(name: str, item: dict[str, Any]) -> dict[str, Any]:
     registry.update_index(name, "running", output=job["output"], started_at=job["started_at"])
 
     def worker() -> None:
-        command = [binary, "cli", "--progress", "index_repository", "--repo-path", item["path"], "--name", name]
+        command = [
+            binary,
+            "cli",
+            "--progress",
+            "index_repository",
+            "--repo-path",
+            item["path"],
+            "--name",
+            name,
+            "--mode",
+            "moderate",
+        ]
         try:
             completed = subprocess.run(
                 command,
@@ -204,7 +224,7 @@ def _query_indexer(tool: str, args: list[str], *, output_limit: int | None = Non
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
-    server_version = "EngineeringOS/0.1"
+    server_version = "OpenEngine/0.1"
 
     def log_message(self, format: str, *args: Any) -> None:
         print(f"{self.address_string()} - {format % args}")
@@ -388,14 +408,14 @@ def serve(host: str, port: int, *, open_browser: bool = False) -> int:
         raise RuntimeError("The preview dashboard can only bind to localhost.")
     server = ThreadingHTTPServer((host, port), DashboardHandler)
     address = f"http://127.0.0.1:{port}"
-    print(f"Engineering OS dashboard: {address}")
+    print(f"Open Engine dashboard: {address}")
     print("Local only. Press Ctrl+C to stop.")
     if open_browser:
         webbrowser.open(address)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("Stopping Engineering OS dashboard.")
+        print("Stopping Open Engine dashboard.")
     finally:
         server.server_close()
     return 0

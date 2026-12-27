@@ -97,7 +97,7 @@ def run_query(
     index_path = root / ".sqry"
     if not index_path.is_dir():
         raise RuntimeError(
-            f"sqry index not found at {index_path}. Build it first with: engos structural index <repo>"
+            f"sqry index not found at {index_path}. Build it first with: open-engine structural index <repo>"
         )
     command = [
         binary,

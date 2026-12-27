@@ -1,18 +1,20 @@
-# Engineering OS user guide
+# Open Engine user guide
 
-Engineering OS helps you connect local Git checkouts to repository search and coding agents. The index stays on your machine. Codex and OpenCode can ask the index for relevant evidence when they work; Engineering OS does not send the entire repository into every prompt.
+Open Engine helps you connect local Git checkouts to repository search and coding agents. The index stays on your machine. Codex and OpenCode can ask the index for relevant evidence when they work; Open Engine does not send the entire repository into every prompt.
+
+Use `open-engine` for new commands. `engos` remains available for existing scripts and project configurations.
 
 ## Your first working session
 
 The dashboard is running at <http://127.0.0.1:8765>. Start it later with:
 
 ```powershell
-engos serve --open
+open-engine serve --open
 ```
 
 Then follow this sequence:
 
-1. **Check setup.** Run `engos doctor`. It reports Git, Codebase Memory, sqry, OpenCode, Codex sign-in, and the local Ollama service.
+1. **Check setup.** Run `open-engine doctor`. It reports Git, Codebase Memory, sqry, OpenCode, Codex sign-in, and whether the configured local or remote Ollama endpoint responds.
 2. **Add your checkout.** In the dashboard choose **Add repository**, enter a short name, and enter the path to an existing local Git checkout. This does not clone or edit its source.
 3. **Connect coding agents.** Choose **Connect agents** on that repository. This adds project-level MCP settings for Codebase Memory to Codex and OpenCode. Codex only loads project settings for a trusted checkout; trust it and reopen Codex. Reopen the checkout in OpenCode too.
 4. **Build the content index.** Choose **Index content**. This makes source, docs, tests, and project structure searchable through Codebase Memory.
@@ -22,14 +24,14 @@ Then follow this sequence:
 PowerShell equivalent (replace the example name and path):
 
 ```powershell
-engos repo add my-project E:\Projects\my-project
-engos connect my-project
-engos index my-project
-engos structural index my-project
-engos work my-project
+open-engine repo add my-project E:\Projects\my-project
+open-engine connect my-project
+open-engine index my-project
+open-engine structural index my-project
+open-engine work my-project
 ```
 
-Use `engos codex my-project` to open the same checkout in the Codex CLI. You can also use `engos repo list` to see registered checkouts and `engos status my-project` to see content-index readiness.
+Use `open-engine codex my-project` to open the same checkout in the Codex CLI. You can also use `open-engine repo list` to see registered checkouts and `open-engine status my-project` to see content-index readiness.
 
 ## Search modes
 
@@ -39,29 +41,29 @@ Use `engos codex my-project` to open the same checkout in the Codex CLI. You can
 | By meaning | A rough natural-language description of behavior | Content index; experimental, verify every result |
 | Symbols and links | Function/class definitions and structural queries | sqry symbol index |
 
-Start with keyword search. Example: `engos search my-project register_repository`.
+Start with keyword search. Example: `open-engine search my-project register_repository`.
 
-Semantic example: `engos search my-project "where repository paths are registered" --semantic --limit 5`. It can return related code, but quality is experimental and results are not proof.
+Semantic example: `open-engine search my-project "where repository paths are registered" --semantic --limit 5`. It can return related code, but quality is experimental and results are not proof.
 
-Structural example: `engos structural query my-project "kind:function AND name:register_repository"`. This is sqry's query language. The dashboard's structural search uses the same engine.
+Structural example: `open-engine structural query my-project "kind:function AND name:register_repository"`. This is sqry's query language. The dashboard's structural search uses the same engine.
 
 Other useful commands:
 
 ```powershell
-engos architecture my-project
-engos trace my-project register_repository --direction both --depth 2
-engos structural status my-project
-engos explore --open
+open-engine architecture my-project
+open-engine trace my-project register_repository --direction both --depth 2
+open-engine structural status my-project
+open-engine explore --open
 ```
 
 `architecture` shows the indexer's static repository map. `trace` follows indexed callers/callees. `structural status` reports sqry coverage and freshness. `explore` opens Codebase Memory's detailed CBM Lens graph and source explorer.
 
 ## What the tools do
 
-### Engineering OS commands
+### Open Engine commands
 
 - `doctor` checks local prerequisites and provider/runtime availability.
-- `repo add`, `repo list`, and `repo remove` manage paths in Engineering OS's user-local registry. `repo remove` unregisters a path; it leaves source and indexes alone.
+- `repo add`, `repo list`, and `repo remove` manage paths in Open Engine's user-local registry. `repo remove` unregisters a path; it leaves source and indexes alone.
 - `connect <repo>` writes `.codex/config.toml` and `.opencode/opencode.json` MCP configuration in that checkout. It does not sign in to a model provider. Existing config is preserved where it can be merged safely; JSONC conflicts are reported for manual setup.
 - `index <repo>` builds or refreshes the Codebase Memory content and relationship graph.
 - `status <repo>` reports content-index state and coverage information.
@@ -99,13 +101,13 @@ After **Connect agents**, the MCP server exposes these tools:
 
 ## Models and provider connections
 
-Engineering OS does not select models automatically.
+Open Engine does not select models automatically.
 
-- **Codex CLI:** `engos doctor` checks sign-in. If needed, run `codex login`. Then open a connected checkout using `engos codex <repo>` or the dashboard button.
+- **Codex CLI:** `open-engine doctor` checks sign-in. If needed, run `codex login`. Then open a connected checkout using `open-engine codex <repo>` or the dashboard button.
 - **OpenCode with a hosted provider:** Open a connected checkout and use `/connect`, then `/models` to choose a model.
-- **OpenCode with Ollama:** Install/start Ollama on the machine that will run inference, install a coding model there, then select it in OpenCode. Engineering OS only checks whether the local Ollama API responds and how many models it lists.
+- **OpenCode with Ollama:** Use the [remote GPU setup](REMOTE_GPU_LLM.md) to point OpenCode at Ollama over Tailscale, or run Ollama locally. Open Engine checks the configured endpoint and lists its models; model requests and relevant code go to that endpoint.
 
-Indexing and retrieval run locally. The meaning-search mode uses the indexer's bundled code embeddings; it does not use your selected coding LLM. sqry is available through the Engineering OS dashboard and CLI, but is not currently passed to agents as an MCP tool.
+Indexing and retrieval run locally. The meaning-search mode uses the indexer's bundled code embeddings; it does not use your selected coding LLM. sqry is available through the Open Engine dashboard and CLI, but is not currently passed to agents as an MCP tool.
 
 ## Keep results trustworthy
 
@@ -113,4 +115,4 @@ Indexing and retrieval run locally. The meaning-search mode uses the indexer's b
 - Open the returned file and verify the current source before changing code.
 - Treat relationship results as indexed/static evidence. Dynamic behavior, runtime configuration, generated code, and unsupported parsers can be missing.
 - Ask the agent to list the source files and tests it used. A tool result is evidence to inspect, not a guarantee that the repository is fully understood.
-- Use `engos repo remove` only when you want to remove a checkout from the Engineering OS list. Use `delete_project` only when you specifically want to remove its Codebase Memory graph/ADR data.
+- Use `open-engine repo remove` only when you want to remove a checkout from the Open Engine list. Use `delete_project` only when you specifically want to remove its Codebase Memory graph/ADR data.

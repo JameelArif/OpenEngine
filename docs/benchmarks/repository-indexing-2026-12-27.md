@@ -61,7 +61,7 @@ The complete result is bundled at `.tools/evaluation-fixtures/retrieval-results-
 | FastAPI semantic question about application/router inclusion | CBM's first five results were mostly tests rather than the primary implementation. | Natural-language semantic lookup alone can miss the defining code. |
 | Next.js natural-language question about request middleware/router handling | CBM ranked unrelated compiled/vendor JavaScript ahead of the expected server implementation. Exact lexical `BaseServer handleRequest` search ranked `base-server.ts` and `router-server.ts` near the top. | Search mode and exact identifiers matter; semantic retrieval needs relevance scoring and source filtering. |
 
-Engineering OS now caps CBM semantic JSON rows to the requested `engos search --limit` and reports truncation. The CLI and dashboard both apply the cap. This bounds the data returned to a downstream agent, but CBM still performs its own retrieval at the requested limit and no ranking improvement is implied.
+Open Engine now caps CBM semantic JSON rows to the requested `open-engine search --limit` and reports truncation. The CLI and dashboard both apply the cap. This bounds the data returned to a downstream agent, but CBM still performs its own retrieval at the requested limit and no ranking improvement is implied.
 
 ## Current decision
 
